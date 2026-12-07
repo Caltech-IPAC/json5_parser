@@ -116,6 +116,9 @@ void append_esc_char_and_incr_iter(String_type& s,
         case '"':
             s += '"';
             break;
+        case '\'':
+            s += '\'';
+            break;
         case 'x': {
             if (end - begin >= 3)  //  expecting "xHH..."
             {
