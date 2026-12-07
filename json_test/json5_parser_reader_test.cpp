@@ -605,7 +605,6 @@ struct Test_runner {
         check_read_fails("{\"name\":foo}", 1, 9, "not a value");
         check_read_fails("{\"name\":0xfreedom}", 1, 12, "not an object");
         check_read_fails("{\"name\":value\"}", 1, 9, "not a value");
-        check_read_fails("{'name':\"value\"}", 1, 2, "not an object");
     }
 
     typedef vector<int> Ints;

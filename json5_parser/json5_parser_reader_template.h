@@ -464,7 +464,7 @@ public:
 
             members_ = pair_ >> *(',' >> pair_) >> !ch_p(',');
 
-            pair_ = (double_quoted_string_[new_name] | identifier_[new_identifier]) >>
+            pair_ = (single_quoted_string_[ new_name ] | double_quoted_string_[new_name] | identifier_[new_identifier]) >>
                     (':' | eps_p[&throw_not_colon]) >>
                     (value_ | eps_p[&throw_not_value]);
 
