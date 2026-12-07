@@ -40,6 +40,7 @@
 #endif
 
 namespace json5_parser {
+using namespace boost::placeholders;
 const spirit_namespace::int_parser<boost::int64_t> int64_p =
         spirit_namespace::int_parser<boost::int64_t>();
 const spirit_namespace::uint_parser<boost::uint64_t> uint64_p =
@@ -293,6 +294,13 @@ public:
 
         add_to_current(-std::numeric_limits<double>::infinity());
     }
+  
+    void new_nan( Iter_type begin, Iter_type end )
+    {
+        assert( is_eq( begin, end, "NaN" ) );
+
+        add_to_current( -std::numeric_limits<double>::quiet_NaN() );
+     }
 
 private:
     Semantic_actions& operator=(const Semantic_actions&);
@@ -318,6 +326,7 @@ private:
 
             current_p_ = add_to_current(new_array_or_obj);
         }
+        
     }
 
     void end_compound() {
@@ -444,6 +453,7 @@ public:
                                                 &self.actions_, _1, _2));
             Str_action new_minus_infinity(boost::bind(
                     &Semantic_actions_t::new_minus_infinity, &self.actions_, _1, _2));
+            Str_action new_nan ( boost::bind( &Semantic_actions_t::new_nan, &self.actions_, _1, _2 ) );
             Int_action new_int(
                     boost::bind(&Semantic_actions_t::new_int, &self.actions_, _1));
             Uint64_action new_uint64(
@@ -457,7 +467,9 @@ public:
                      number_ | object_ | array_ | str_p("true")[new_true] |
                      str_p("false")[new_false] | str_p("null")[new_null] |
                      (!ch_p('+') >> str_p("Infinity")[new_infinity]) |
-                     str_p("-Infinity")[new_minus_infinity];
+                     str_p("-Infinity")[new_minus_infinity] |
+                     str_p( "NaN" ) [ new_nan ]
+              ;
 
             object_ = ch_p('{')[begin_obj] >> !members_ >>
                       (ch_p('}')[end_obj] | eps_p[&throw_not_object]);
