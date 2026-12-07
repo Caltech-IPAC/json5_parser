@@ -15,6 +15,7 @@
 
 #include <boost/io/ios_state.hpp>
 #include <cassert>
+#include <cmath>
 #include <iomanip>
 #include <sstream>
 
@@ -190,7 +191,14 @@ private:
 
     void output(bool b) { os_ << to_str<String_type>(b ? "true" : "false"); }
 
-    void output(double d) { os_ << std::setprecision(precision_of_doubles_) << d; }
+    void output(double d) {
+          if (std::isfinite(d))
+            os_ << std::setprecision( precision_of_doubles_ ) << d;
+          else if (std::isnan(d))
+            os_<<"NaN";
+          else // is infinite
+            os_<<(d<0?"-":"")<<"Infinity";
+    }
 
     static bool contains_composite_elements(const Array_type& arr) {
         for (typename Array_type::const_iterator i = arr.begin(); i != arr.end(); ++i) {
